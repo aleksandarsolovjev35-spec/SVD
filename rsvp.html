@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Подтверждение участия</title>
+<meta name="description" content="Приглашение на свадьбу Анастасии и Ивана. 17 апреля 2027 года, усадьба «Волшебный сад».">
+<meta property="og:title" content="Анастасия &amp; Иван — Приглашение на свадьбу">
+<meta property="og:description" content="17 апреля 2027 года. Усадьба «Волшебный сад». Будем счастливы видеть вас на нашем торжестве!">
+<meta property="og:image" content="assets/og-image.jpg?v=7">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.png?v=7" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/medallion-6.svg?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/pages.css?v=6">
+</head>
+<body data-page="rsvp">
+
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+<header class="site-nav" id="siteNav">
+  <a href="index.html" class="site-nav__logo">А&nbsp;<span>&amp;</span>&nbsp;И</a>
+  <nav class="site-nav__links" id="navLinks" aria-label="Основная навигация">
+    <a href="letter.html" data-nav data-page="letter">Письмо</a>
+    <a href="program.html" data-nav data-page="program">Программа</a>
+    <a href="venue.html" data-nav data-page="venue">Место</a>
+    <a href="details.html" data-nav data-page="details">Детали</a>
+    <a href="rsvp.html" class="site-nav__rsvp" data-nav data-page="rsvp">Подтвердить</a>
+  </nav>
+  <button class="site-nav__burger" id="burgerBtn" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+</header>
+
+<main id="main-content" tabindex="-1">
+
+  <section class="section page-section section rsvp" id="rsvp" data-slide>
+    <div class="container container--narrow">
+      <div class="section-head reveal">
+        <figure class="medallion medallion--center">
+          <img src="assets/medallion-6.svg?v=7" alt="" width="240" height="240" loading="lazy">
+        </figure>
+        <h2 class="heading">Пожалуйста, дайте нам знать</h2>
+        <p class="subheading">Будем очень благодарны, если вы сообщите нам о своём решении до <strong>1 марта 2027 года</strong>.</p>
+      </div>
+
+      <p class="rsvp-required-note reveal">Поля, отмеченные <span class="req-mark">*</span>, обязательны для заполнения</p>
+
+      <form class="rsvp-form reveal" id="rsvpForm" novalidate autocomplete="on">
+        <!-- honeypot: скрыто от людей, ловит ботов -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="company">Компания</label>
+          <input type="text" id="company" name="company" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="rsvp-form__row rsvp-form__row--choice" role="radiogroup" aria-labelledby="attendingLegend">
+          <p class="field-legend" id="attendingLegend">Вы будете с нами? <span class="req-mark" aria-hidden="true">*</span></p>
+          <label class="choice-card">
+            <input type="radio" name="attending" value="yes" checked>
+            <span class="choice-card__heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-10.2-9.3C.3 8.2 1.6 4.8 4.8 3.9c2-.6 4 .1 5.2 1.8 1.2-1.7 3.2-2.4 5.2-1.8 3.2.9 4.5 4.3 3 7.3C19.6 15.9 12 20.5 12 20.5Z" fill="currentColor"/></svg></span>
+            <span>Буду(ем)<br>на празднике</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="attending" value="no">
+            <span class="choice-card__heart choice-card__heart--muted" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-10.2-9.3C.3 8.2 1.6 4.8 4.8 3.9c2-.6 4 .1 5.2 1.8 1.2-1.7 3.2-2.4 5.2-1.8 3.2.9 4.5 4.3 3 7.3C19.6 15.9 12 20.5 12 20.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+            <span>К сожалению, не смогу(ем)<br>присутствовать</span>
+          </label>
+        </div>
+
+        <div class="rsvp-form__field">
+          <label for="guestName">Ваше имя <span class="req-mark" aria-hidden="true">*</span></label>
+          <input type="text" id="guestName" name="name" placeholder="Имя и фамилия" autocomplete="name" required aria-required="true" aria-describedby="guestNameError">
+          <p class="field-error" id="guestNameError" role="alert" hidden></p>
+        </div>
+
+        <div class="rsvp-form__row rsvp-form__row--pair">
+          <div class="rsvp-form__field">
+            <label for="guestPhone">Телефон</label>
+            <input type="tel" id="guestPhone" name="phone" placeholder="+7 900 000-00-00" autocomplete="tel" inputmode="tel" aria-describedby="guestPhoneError">
+            <p class="field-error" id="guestPhoneError" role="alert" hidden></p>
+          </div>
+          <div class="rsvp-form__field">
+            <label for="guestEmail">E-mail</label>
+            <input type="email" id="guestEmail" name="email" placeholder="email@example.com" autocomplete="email" inputmode="email" aria-describedby="guestEmailError">
+            <p class="field-error" id="guestEmailError" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint hint--block">Укажите телефон или e-mail — как вам удобнее, чтобы мы могли уточнить детали.</p>
+
+        <div class="rsvp-form__guest-grid">
+        <div class="rsvp-form__field" id="countField">
+          <label for="guestCount">Сколько вас будет? <span class="hint">(включая вас)</span></label>
+          <div class="stepper">
+            <button type="button" class="stepper__btn" id="countMinus" aria-label="Уменьшить количество гостей">−</button>
+            <input type="number" id="guestCount" name="count" min="1" max="10" value="1" inputmode="numeric">
+            <button type="button" class="stepper__btn" id="countPlus" aria-label="Увеличить количество гостей">+</button>
+            <span class="unit">чел.</span>
+          </div>
+        </div>
+
+        <div class="rsvp-form__field" id="namesField">
+          <label id="guestNamesLabel">Имена гостей <span class="hint">(укажите, кто будет с вами)</span></label>
+          <div class="guest-names" id="guestNames" role="group" aria-labelledby="guestNamesLabel">
+            <div class="guest-names__row">
+              <input type="text" name="guest1" placeholder="1. Имя гостя" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="rsvp-form__field">
+          <label for="guestWish">Пожелания молодожёнам <span class="hint">(необязательно)</span></label>
+          <textarea id="guestWish" name="wish" rows="3" placeholder="Ваши тёплые слова..." maxlength="300" aria-describedby="wishCounter"></textarea>
+          <p class="char-counter" id="wishCounter">0 / 300</p>
+        </div>
+
+        <p class="form-status" id="formStatus" role="alert" aria-live="polite" hidden></p>
+
+        <button type="submit" class="btn btn--solid" id="submitBtn">
+          <span class="btn__label">Отправить</span>
+        </button>
+        <p class="rsvp-form__note">После отправки откроется письмо для нас — так мы точно получим ваш ответ</p>
+      </form>
+
+      <div class="rsvp-thanks" id="rsvpThanks" hidden tabindex="-1">
+        <div class="ornament"><svg class="icon-ornament" viewBox="0 0 80 28" aria-hidden="true" focusable="false"><path d="M2 14c14-12 24-12 38 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M40 14c14 12 24 12 38 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M40 14l-5-7M40 14l5-7M40 14l-5 7M40 14l5 7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="40" cy="14" r="2.4" fill="currentColor"/></svg></div>
+        <p class="script-name">Спасибо!</p>
+        <p id="rsvpThanksText">Мы получили ваш ответ и очень ждём встречи с вами.</p>
+        <button type="button" class="btn-link" id="editAnswer">Изменить ответ</button>
+      </div>
+    </div>
+
+  </section>
+
+  <nav class="page-nav" aria-label="Навигация по шагам">
+    <div class="page-nav__side"><a class="page-nav__link page-nav__link--prev" href="details.html" aria-label="Назад — Детали"><span class="page-nav__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></a></div>
+    <div class="page-nav__center"><span class="page-nav__step">06 / 06</span></div>
+    <div class="page-nav__side page-nav__side--next"><span class="page-nav__placeholder" aria-hidden="true"></span></div>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="script-name script-name--sm">Анастасия &amp; Иван</p>
+    <p class="site-footer__date">17 апреля 2027 · Усадьба «Волшебный сад»</p>
+  </div>
+</footer>
+
+<script src="js/script.js?v=23"></script>
+</body>
+</html>

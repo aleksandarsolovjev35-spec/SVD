@@ -1,32 +1,47 @@
 (function () {
   "use strict";
 
-  /* ---------- Preloader ---------- */
-  window.addEventListener("load", function () {
-    var pre = document.getElementById("preloader");
-    if (pre) {
-      setTimeout(function () {
-        pre.classList.add("is-hidden");
-      }, 350);
-    }
+  /* ---------- Smooth page transitions, without a loading screen ---------- */
+  var pageTransitionTimer = null;
+  var pageTransitioning = false;
+  var nativePageTransitions = typeof document.startViewTransition === "function" &&
+    window.CSS && window.CSS.supports && window.CSS.supports("view-transition-name", "none");
+
+  /* Cross-document View Transitions preserve normal link history and need no
+     JavaScript navigation. Older browsers use the small fade fallback below. */
+  if (nativePageTransitions) document.documentElement.classList.add("native-page-transitions");
+
+  function isInternalPageLink(link) {
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return false;
+    var url;
+    try { url = new URL(link.href, window.location.href); } catch (err) { return false; }
+    return url.origin === window.location.origin && /\.html$/.test(url.pathname);
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest ? event.target.closest("a[href]") : null;
+    if (!isInternalPageLink(link)) return;
+    if (nativePageTransitions || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    event.preventDefault();
+    if (pageTransitioning) return;
+    pageTransitioning = true;
+    document.body.classList.add("is-page-leaving");
+    pageTransitionTimer = setTimeout(function () {
+      /* assign() deliberately creates a normal history entry. */
+      window.location.assign(link.href);
+    }, 180);
   });
 
-  /* ---------- Progress bar + nav scrolled state ---------- */
-  var progressBar = document.getElementById("progressBar");
-  var siteNav = document.getElementById("siteNav");
+  window.addEventListener("pagehide", function () {
+    if (!nativePageTransitions) document.body.classList.add("is-page-leaving");
+  });
 
-  function onScroll() {
-    var scrollTop = window.scrollY || document.documentElement.scrollTop;
-    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    if (progressBar) progressBar.style.width = pct + "%";
-    if (siteNav) {
-      if (scrollTop > 40) siteNav.classList.add("is-scrolled");
-      else siteNav.classList.remove("is-scrolled");
-    }
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  window.addEventListener("pageshow", function () {
+    pageTransitioning = false;
+    clearTimeout(pageTransitionTimer);
+    document.body.classList.remove("is-page-leaving");
+  });
 
   /* ---------- Burger menu ---------- */
   var burgerBtn = document.getElementById("burgerBtn");
@@ -44,21 +59,25 @@
     });
   }
 
-  /* ---------- Active section highlighting (nav + dots) ---------- */
+  /* ---------- Active page highlighting in the main navigation ---------- */
   var sections = document.querySelectorAll(".section[id]");
   var navAnchors = document.querySelectorAll('[data-nav]');
-  var dotAnchors = document.querySelectorAll('[data-dot]');
+  var pageId = document.body.getAttribute("data-page") || "";
+
+  function isCurrentPageLink(link, id) {
+    var href = link.getAttribute("href") || "";
+    return link.getAttribute("data-page") === id || href === "#" + id || href === id + ".html";
+  }
 
   function setActive(id) {
     navAnchors.forEach(function (a) {
-      a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
-    });
-    dotAnchors.forEach(function (a) {
-      a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
+      a.classList.toggle("is-active", isCurrentPageLink(a, id));
     });
   }
 
-  if ("IntersectionObserver" in window && sections.length) {
+  if (pageId) {
+    setActive(pageId);
+  } else if ("IntersectionObserver" in window && sections.length) {
     var navObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -69,114 +88,6 @@
     );
     sections.forEach(function (s) { navObserver.observe(s); });
   }
-
-  /* ---------- One-screen-per-wheel-turn navigation ----------
-     Every wheel notch moves the page to the next screen-sized chunk
-     ("slide" — marked with [data-slide] in the HTML: whole sections, or
-     a smaller chunk inside a long section), like turning a page of the
-     invitation. A slide that is short enough to fully fit the viewport
-     is switched immediately on any wheel turn. A slide taller than the
-     viewport (e.g. the RSVP form) instead scrolls normally inside
-     itself — the jump to the next/previous slide only kicks in once the
-     user reaches that slide's own top/bottom edge, so nothing is ever
-     skipped past unread. Disabled below 761px so touch/mobile scrolling
-     stays natural. */
-  (function () {
-    var slides = Array.prototype.slice.call(document.querySelectorAll("[data-slide]"));
-    if (!slides.length) return;
-
-    var desktopQuery = window.matchMedia("(min-width: 761px)");
-    var isAnimating = false;
-    var unlockTimer = null;
-    var WHEEL_THRESHOLD = 4;
-    var EDGE = 48;
-    var LOCK_MS = 850;
-
-    function nearAtBottom() {
-      return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    }
-    function nearAtTop() {
-      return window.scrollY <= 2;
-    }
-    function slideTop(i) {
-      return slides[i].getBoundingClientRect().top + window.scrollY;
-    }
-    function activeIndex() {
-      var y = window.scrollY + 1;
-      var idx = 0;
-      for (var i = 0; i < slides.length; i++) {
-        if (slideTop(i) <= y) idx = i;
-      }
-      return idx;
-    }
-    function lock() {
-      isAnimating = true;
-      clearTimeout(unlockTimer);
-      unlockTimer = setTimeout(function () {
-        isAnimating = false;
-      }, LOCK_MS);
-    }
-    function goToSlide(idx) {
-      idx = Math.max(0, Math.min(slides.length - 1, idx));
-      lock();
-      slides[idx].scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    function goToDocumentEnd() {
-      lock();
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-    }
-
-    window.addEventListener(
-      "wheel",
-      function (e) {
-        if (!desktopQuery.matches) return;
-        if (Math.abs(e.deltaY) < WHEEL_THRESHOLD) return;
-        if (isAnimating) {
-          e.preventDefault();
-          return;
-        }
-
-        var idx = activeIndex();
-        var top = slideTop(idx);
-        var bottom = idx < slides.length - 1 ? slideTop(idx + 1) : document.documentElement.scrollHeight;
-        var height = bottom - top;
-        var viewportH = window.innerHeight;
-        var fits = height <= viewportH + 2;
-        var scrollingDown = e.deltaY > 0;
-
-        if (scrollingDown) {
-          var distanceToBottomEdge = bottom - (window.scrollY + viewportH);
-          if (fits || distanceToBottomEdge <= EDGE) {
-            if (idx < slides.length - 1) {
-              e.preventDefault();
-              goToSlide(idx + 1);
-            } else if (!nearAtBottom()) {
-              e.preventDefault();
-              goToDocumentEnd();
-            }
-            /* else: already at the very bottom — let the native (no-op)
-               scroll happen, nothing left to jump to */
-          }
-          /* else: slide is taller than the screen and we're not near its
-             end yet — let the browser scroll normally inside it */
-        } else {
-          var distanceFromTop = window.scrollY - top;
-          if (fits || distanceFromTop <= EDGE) {
-            if (idx > 0) {
-              e.preventDefault();
-              goToSlide(idx - 1);
-            } else if (!nearAtTop()) {
-              e.preventDefault();
-              goToSlide(0);
-            }
-          }
-          /* else: let the browser scroll normally back up inside the
-             oversized slide until its own top edge is reached */
-        }
-      },
-      { passive: false }
-    );
-  })();
 
   /* ---------- Reveal on scroll ---------- */
   var revealEls = document.querySelectorAll(".reveal");
@@ -196,6 +107,63 @@
   } else {
     revealEls.forEach(function (el) { el.classList.add("is-visible"); });
   }
+
+  /* ---------- Fit each standalone page into one screen ---------- */
+  function fitSingleScreen() {
+    var section = document.querySelector("main > section");
+    if (!section) return;
+    var target = section.querySelector(".container");
+    if (!target) return;
+
+    target.style.zoom = "1";
+
+    function contentFits() {
+      var bounds = section.getBoundingClientRect();
+      var elements = [target].concat(Array.prototype.slice.call(target.querySelectorAll("*")));
+      for (var i = 0; i < elements.length; i++) {
+        var el = elements[i];
+        if (el.classList.contains("floral-corner") || el.classList.contains("hp-field") ||
+            el.closest(".hp-field") || el.closest("[hidden]")) continue;
+        var style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        var rect = el.getBoundingClientRect();
+        /* A collapsed illustration is missing content, not an empty spacer. */
+        if (!rect.width || !rect.height) {
+          if (el.tagName === "IMG") return false;
+          continue;
+        }
+        if (rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1 ||
+            rect.left < bounds.left - 1 || rect.right > bounds.right + 1) return false;
+      }
+      return true;
+    }
+
+    if (contentFits()) {
+      target.style.zoom = "";
+      target.removeAttribute("data-fit-zoom");
+      return;
+    }
+
+    for (var zoom = 0.95; zoom >= 0.4; zoom -= 0.05) {
+      target.style.zoom = zoom.toFixed(2);
+      if (contentFits()) {
+        target.setAttribute("data-fit-zoom", zoom.toFixed(2));
+        return;
+      }
+    }
+    target.style.zoom = "0.4";
+    target.setAttribute("data-fit-zoom", "0.4");
+  }
+
+  window.fitSingleScreen = fitSingleScreen;
+  window.addEventListener("load", fitSingleScreen);
+  var fitTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitSingleScreen, 100);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSingleScreen);
+  fitSingleScreen();
 
   /* ---------- Countdown timer ---------- */
   var weddingDate = new Date("2027-04-17T17:00:00+03:00").getTime();
@@ -318,6 +286,7 @@
       var values = getGuestNameValues();
       guestCountInput.value = count;
       renderGuestRows(count, values);
+      fitSingleScreen();
       if (focusLast) {
         var inputs = guestNamesWrap.querySelectorAll("input");
         if (inputs.length) inputs[inputs.length - 1].focus();
@@ -584,6 +553,18 @@
         rsvpThanks.hidden = true;
         rsvpForm.hidden = false;
         if (nameInput) nameInput.focus();
+      });
+    }
+
+    /* Keep the form on one screen as its fields appear or disappear. */
+    var rsvpWrap = document.querySelector(".rsvp__form-wrap") || (rsvpForm && rsvpForm.parentElement) || rsvpForm;
+    if (rsvpWrap && "MutationObserver" in window) {
+      var rsvpObserver = new MutationObserver(function () { fitSingleScreen(); });
+      rsvpObserver.observe(rsvpWrap, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+        childList: true,
+        subtree: true
       });
     }
   }
